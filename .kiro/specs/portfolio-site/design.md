@@ -1,6 +1,6 @@
 # Design: portfolio site
 
-Status: approved by the owner on 2026-12-17, with direction A and the defaults in section 10.
+Status: approved by the owner on 2026-12-17, with direction A and the defaults in section 10. Revised the same day after the owner saw the first build (section 3, revision 2).
 Implements: `requirements.md`
 
 ## 1. Stack
@@ -23,7 +23,7 @@ Astro 7 with strict TypeScript, and React only for interactive islands. The site
 
 | Route | Content |
 |---|---|
-| `/` | Hero, scale figures, case-study index, About, Skills, Experience, Certification, Contact |
+| `/` | Hero, scale strip, case-study index, About, Skills, Experience, Certification and education, Contact |
 | `/work/<slug>/` | One page per case study: Problem, Approach, Outcome, and a diagram for the first three |
 | `/built/` | How this site was built: links to the specs and the CI workflow, the gate list, and who did what |
 | `/404` | Not found |
@@ -44,12 +44,66 @@ What A means for the build:
 
 - Type: Newsreader (variable, with its optical-size axis) for headings and body. Instrument Sans for labels, metadata, and navigation.
 - Colour: warm paper and ink, with one red accent. The dark theme is warm near-black with a salmon accent. All text pairs meet AA.
-- Layout: a ruled masthead, a hero with the scale figures in a side rail, section labels in a left column on wide screens, and a double rule between major sections.
-- Case studies appear on the home page as a numbered contents list, and each page is laid out as an article with metadata in the margin.
+- Layout: a ruled masthead, then the grid, type scale, and section pattern set out in revision 2 below. Revision 2 replaces the first draft's layout (scale figures in a side rail, section labels in a left column, a double rule between sections).
+- Case studies appear on the home page as a numbered contents list, and each page is laid out as an article with metadata in the left column.
 
 The prototype is throwaway. It lives on the branch `prototype/design-directions`, out of `main`.
 
 Constraints that hold for any direction: no gradient hero, glowing cards, typing animation, or skill bars (R5.4); AA contrast in both themes (R6.1); transitions of 200 ms or less, removed under `prefers-reduced-motion` (R5.3).
+
+### Revision 2 (2026-12-17): one grid, six sizes, each fact once
+
+The owner opened the first build of the home page and said the styles were disorganised and the content cluttered. The causes were in the drafted layout, not in the direction:
+
+1. Content started at many different left edges. Each section put a label in an otherwise empty left column and then split the right column its own way.
+2. The same facts repeated. 100K+, 10M+, and 1M+ each appeared four times on the home page, and every case-study row stated its figure twice.
+3. There were about a dozen type sizes, with secondary text at 12 to 14 px.
+4. Eight sections shared one heavy treatment, so nothing led. Certification and Colophon were full sections holding one or two lines.
+5. Skills were a wall of small text in two columns.
+
+The direction is still A: the same two typefaces, paper and ink, one accent, light and dark. The revision changes structure, scale, and spacing. It applies four published practices: two typefaces, a handful of sizes, and one grid, kept to (Massimo Vignelli); one column grid that every block snaps to (Josef Müller-Brockmann, *Grid Systems*); sizes from a scale, a measure of 45 to 75 characters, and a steady vertical rhythm (Robert Bringhurst, *The Elements of Typographic Style*); and saying each thing once (Edward Tufte).
+
+**Grid.** Content is at most 1120 px wide, on twelve columns. Every section uses the same split: a left column of 4 and a right column of 8. So content starts at two x positions at desktop width. Below 800 px everything is one column. The one exception is the scale strip, whose three equal columns start at columns 1, 5, and 9.
+
+**Type.** Six sizes and no others. Nothing is smaller than 13 px.
+
+| Token | Use | Size |
+|---|---|---|
+| Display | Hero headline, page titles | Fluid, about 2.1rem to 3.5rem, Newsreader 400 |
+| Figure | The three scale numbers, case-study outcome figures | 2.25rem, Newsreader 400, lining numerals |
+| Heading | Row titles: case-study names, role titles, the certification name | 1.5rem (1.35rem on phones), Newsreader 400 |
+| Body | All running text, including skill items | 1.125rem, line-height 1.6, Newsreader |
+| Small | Metadata: employer, dates, stack, captions, navigation links | 0.9375rem, Instrument Sans |
+| Label | Section names and field names, uppercase | 0.8125rem, Instrument Sans 600, tracked |
+
+Italic appears in two places only: the emphasised clause of the hero headline and the case-study standfirst. The muted colour is for Small and Label text only, never Body. There is no third typeface, so commands and file names are set in Instrument Sans.
+
+**Space.** Only these steps: 4, 8, 12, 16, 24, 32, 48, 72, 96 px. Sections are 96 px apart on desktop and 64 px on phones. Rows have 24 px of padding.
+
+**Rules.** Two weights. A 1 px ink rule starts each section. A 1 px hairline in the rule colour separates rows. There are no double rules.
+
+**Sections.** Each starts with its rule, then its name as a Label above the content. The rows beneath use the 4 / 8 split.
+
+**Measure.** Running text is at most 34rem wide.
+
+**Home page, top to bottom.**
+
+1. Masthead: as first drafted, with its text on the Small and Label sizes.
+2. Hero: one column. The kicker, the positioning line at Display size, a one-sentence lede, then the links (case studies, email, LinkedIn, and the resume when the file exists).
+3. Scale strip: directly under the hero. Three equal columns on desktop, three rows on phones. Each has the number at Figure size, a short label, and its source in Small.
+4. Case studies: five rows. Left: the number as a Label and the title at Heading size, which is the link. Right: the one-sentence summary. There is no figure column, because the summaries carry the numbers. The whole row is the link target.
+5. About: two or three sentences with no repeated numbers, in the right column.
+6. Skills: six rows. Left: the group name as a Label. Right: the items as one comma-separated line of Body text.
+7. Experience: three rows. Left: the dates in Small. Right: the title at Heading size, the employer and location in Small, and one short line of Body text with no numbers.
+8. Certification and education: one section, two rows in the same pattern.
+9. Contact: the email address as a link at Heading size, then LinkedIn and the resume link in Small, in the right column.
+10. Footer: one line that carries the colophon and links to `/built/`, then the contact links and the copyright line. There is no separate Colophon section.
+
+**Other pages.** Case-study pages use the same grid and scale: a Label line, the title at Display size, the standfirst, then the 4 / 8 split with role, stack, and figures on the left and the Problem, Approach, and Outcome prose on the right. The diagram spans the full width beneath, and the links to the neighbouring case studies form the last section. `/built/` and the 404 page use the same section and row patterns.
+
+**Diagrams.** Text inside the SVG diagrams uses the Small and Label sizes. The two static diagrams are drawn at their natural size in two forms: a row at 1216 px and wider, where the content is the full 1120 px, and a stack below that.
+
+The copy changes that come with this revision are in `content-outline.md`. No fact changed.
 
 ## 4. Content model
 

@@ -16,6 +16,7 @@ Tasks 1 to 3 come before any site code. Task 3 is a stop: nothing after it start
   - The owner reviews the specs and the content outline, picks a direction, and settles the open points in `design.md` section 10.
   - Record the choice in `design.md` section 3. Move the prototype to the branch `prototype/design-directions`.
   - Done 2026-12-17: direction A, and the defaults listed in `design.md` section 10.
+  - Revised 2026-12-17: the owner saw the first build of the home page and asked for a calmer, better organised layout. Design revision 2 is recorded in `design.md` section 3 and the copy changes in `content-outline.md`, both before the code changed. Tasks 5, 7, 8, and 10 build to the revision.
   - _Requirements: R5.1_
 
 - [ ] 4. Scaffold the project
@@ -33,7 +34,7 @@ Tasks 1 to 3 come before any site code. Task 3 is a stop: nothing after it start
   - _Requirements: R2.1, R2.2, R2.6, R3, R4_
 
 - [ ] 7. Build the home page
-  - Hero, scale figures, case-study index, About, Skills, Experience, Certification, Contact.
+  - Hero, scale strip, case-study index, About, Skills, Experience, Certification and education, Contact.
   - _Requirements: R1, R2.1, R3_
 
 - [ ] 8. Build the case-study pages

@@ -2,6 +2,8 @@
 
 Status: approved by the owner on 2026-12-17, with positioning line 1 and the drafted wording. The open items at the end still stand.
 
+Revised 2026-12-17 for design revision 2 (`design.md`, section 3). The hero lede, the scale labels, About, and the experience lines are shorter, so that each figure appears on the home page once outside the case-study summaries. Certification and education share one section, and the colophon is a line in the footer. No fact changed.
+
 Every fact below comes from the resume. Wording I drafted beyond the resume is marked **Confirm**. Gaps the resume leaves are marked **TODO** and collected at the end.
 
 ## Hero
@@ -16,21 +18,23 @@ Every fact below comes from the resume. Wording I drafted beyond the resume is m
 
 Option 1 says the role first, for the recruiter, and then the thing that sets the site apart.
 
-**Supporting line:** 8+ years building distributed systems in .NET and React/TypeScript on Azure and Google Cloud. I'm the technical owner of an enterprise platform rebuild at Charter Communications.
+**Supporting line:** 8+ years building distributed systems in .NET and React/TypeScript on Azure and Google Cloud.
 
-**Location:** St. Louis, MO
+The sentence about being technical owner at Charter Communications, and the location (St. Louis, MO), are in About.
 
-**Scale figures:**
+**Scale strip**, directly under the hero:
 
-| Figure | Label | Resume source |
-|---|---|---|
-| 100K+ | weekly tasks sourced, validated, and routed by the platform I re-architected at Charter | Charter, role summary and first bullet |
-| 10M+ | connected devices in the UK smart-metering program I built event-driven services for at Accenture | Accenture, role summary |
-| 1M+ | daily sensor readings per 50,000 sq ft on the real-time dashboards I built at 75F | 75F, second bullet |
+| Figure | Label | Source line | Resume source |
+|---|---|---|---|
+| 100K+ | weekly tasks routed | Evolve platform, Charter | Charter, role summary and first bullet |
+| 10M+ | connected devices | UK smart metering, Accenture | Accenture, role summary |
+| 1M+ | daily sensor readings per 50,000 sq ft | Facilisight Manager, 75F | 75F, second bullet |
 
 **Links:** case studies, email, LinkedIn, resume (PDF).
 
 ## Case studies
+
+On the home page each case study is one row: its number, its title, and its summary. The outcome figures appear on the case-study page, not in the row.
 
 ### 1. Enterprise RAG platform
 
@@ -121,17 +125,15 @@ Accenture, Application Developer, June 2021 to March 2023. Stack: C#, Azure Func
 
 ## About
 
-Draft, from the resume summary:
+From the resume summary. Three sentences, with no figure that the scale strip already gives:
 
-> I'm a senior full-stack and cloud engineer in St. Louis. Over 8+ years I've built distributed systems in .NET and React/TypeScript on Azure and Google Cloud: dashboards reading 1M+ sensor values a day, event-driven services for 10M+ smart meters, and a task-routing platform that handles 100K+ workflows a week.
->
-> At Charter Communications I'm the technical owner of that platform's rebuild. I also lead how my team works with AI: reviewed specs before code generation, code-review agent hooks, and a RAG platform whose prompt, chunking, and model changes are gated in CI on evaluation scores.
+> I'm a senior full-stack and cloud engineer in St. Louis, with 8+ years across .NET, React/TypeScript, Azure, and Google Cloud. At Charter Communications I'm the technical owner of an enterprise platform rebuild. I also lead how my team works with AI: reviewed specs before code generation, code-review agent hooks, and a RAG platform whose prompt, chunking, and model changes are gated in CI on evaluation scores.
 
 **TODO:** The resume has nothing personal (what you want next, how you like to work). The brief says you are targeting senior, lead, and architect roles. **Confirm** whether the site should say that in public.
 
 ## Skills
 
-Six groups, as on the resume. Plain lists.
+Six groups, as on the resume. One row per group: the group name, then its items as one comma-separated line. No ratings.
 
 - **AI-SDLC and agentic engineering:** Spec-driven development (Kiro), custom code-review agent hooks, automated CI/CD evaluation gates (golden-set hit rate, groundedness, answer relevance), Claude (Anthropic) LLMs, hybrid vector/keyword RAG pipelines, reranking, structure-aware chunking, prompt engineering
 - **Languages and frameworks:** C#, .NET 10, ASP.NET Core, Python, FastAPI, TypeScript, JavaScript, SQL, React, Angular, dnd-kit
@@ -142,23 +144,30 @@ Six groups, as on the resume. Plain lists.
 
 ## Experience timeline
 
+One short line per role, with no numbers. The numbers are in the scale strip and the case studies.
+
 | Dates | Role | One line |
 |---|---|---|
-| May 2023 to present | Senior Software Engineer (Contract), Charter Communications (Spectrum), St. Louis, MO | Technical owner for the rebuild of Evolve, the platform governing how 100K+ weekly tasks are sourced, validated, and routed. I also lead the team's AI-SDLC and RAG platform engineering. |
-| June 2021 to March 2023 | Application Developer, Accenture | Event-driven microservices for a UK smart-metering program supporting 10M+ connected devices. |
-| June 2018 to June 2021 | Software Engineer, 75F APAC, Bengaluru, India | From full-stack feature development to end-to-end ownership of Facilisight Manager on a commercial smart-building IoT platform. |
+| May 2023 to present | Senior Software Engineer (Contract), Charter Communications (Spectrum), St. Louis, MO | Technical owner of the Evolve platform rebuild. I also lead the team's AI-SDLC and RAG platform engineering. |
+| June 2021 to March 2023 | Application Developer, Accenture | Event-driven microservices for a UK smart-metering program. |
+| June 2018 to June 2021 | Software Engineer, 75F APAC, Bengaluru, India | Facilisight Manager, on a commercial smart-building IoT platform. |
 
-**Education**, one line under the timeline: Bachelor of Technology, Computer Science, REVA University, Bengaluru, 2014 to 2018. The brief's section list does not mention education. **Confirm** keep or drop.
+## Certification and education
 
-## Certification
+One section with two rows.
 
-Claude Certified Architect – Foundations, Anthropic. Linked to Credly. **TODO:** the Credly URL.
+- **Certification:** Claude Certified Architect – Foundations, Anthropic. Linked to Credly. **TODO:** the Credly URL.
+- **Education:** Bachelor of Technology, Computer Science, REVA University, Bengaluru, 2014 to 2018. The brief's section list does not mention education. The owner kept it.
 
 ## Contact
 
-- Email: allamkuladeep@gmail.com
+- Email: allamkuladeep@gmail.com, shown as the address itself and linked.
 - LinkedIn: linkedin.com/in/allamkuladeep
 - Resume (PDF). **TODO:** a version of the PDF without the phone number.
+
+## Footer
+
+One line that carries the colophon: "Built from specs. Deploys only after seven gates pass." It links to "How this site was built". The count comes from the gate list, so it changes if a gate is added. Then the contact links and the copyright line.
 
 ## How this site was built
 
