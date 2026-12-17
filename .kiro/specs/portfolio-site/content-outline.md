@@ -1,6 +1,6 @@
 # Content outline
 
-Status: draft, awaiting owner review.
+Status: approved by the owner on 2026-12-17, with positioning line 1 and the drafted wording. The open items at the end still stand.
 
 Every fact below comes from the resume. Wording I drafted beyond the resume is marked **Confirm**. Gaps the resume leaves are marked **TODO** and collected at the end.
 

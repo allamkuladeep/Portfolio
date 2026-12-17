@@ -12,9 +12,10 @@ Tasks 1 to 3 come before any site code. Task 3 is a stop: nothing after it start
   - One throwaway HTML file: a hero and the RAG case-study section in each direction, light and dark, checked at phone and desktop widths.
   - _Requirements: R5.1_
 
-- [ ] 3. Owner review (stop)
+- [x] 3. Owner review (stop)
   - The owner reviews the specs and the content outline, picks a direction, and settles the open points in `design.md` section 10.
   - Record the choice in `design.md` section 3. Move the prototype to the branch `prototype/design-directions`.
+  - Done 2026-12-17: direction A, and the defaults listed in `design.md` section 10.
   - _Requirements: R5.1_
 
 - [ ] 4. Scaffold the project

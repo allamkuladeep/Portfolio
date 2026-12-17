@@ -1,6 +1,6 @@
 # Design: portfolio site
 
-Status: draft, awaiting owner review. The visual direction (section 3) is open.
+Status: approved by the owner on 2026-12-17, with direction A and the defaults in section 10.
 Implements: `requirements.md`
 
 ## 1. Stack
@@ -13,7 +13,7 @@ Astro 7 with strict TypeScript, and React only for interactive islands. The site
 | Interactivity | One React island, `RagStepper` | The only component that needs client state (R2.4) |
 | Case studies | Astro content collection, Zod schema | Typed entries; a bad entry fails the build (R2.6) |
 | Styling | Plain CSS with custom properties | Two themes from one token set; no runtime (R5.2) |
-| Fonts | Self-hosted through Fontsource packages, Latin subset | No font CDN (R8.2) |
+| Fonts | Font files from Fontsource npm packages, Latin subset, served by Astro's fonts API with its local provider | No font CDN (R8.2); the API also generates metric-matched fallbacks, which limits layout shift |
 | Sitemap | `@astrojs/sitemap` | R7.4 |
 | Tests | Playwright with axe | Smoke test and accessibility scan in one run (R6) |
 | Link check | linkinator | An npm tool, so the same command runs locally and in CI |
@@ -32,13 +32,22 @@ The home page order follows the one-minute reader: who, scale, work, then the re
 
 ## 3. Visual direction
 
-**Open.** Three directions are prototyped as a hero plus the RAG case-study section, in light and dark, at phone and desktop widths:
+**Chosen: A, Broadsheet.** Three directions were prototyped as a hero plus the RAG case-study section, in light and dark, at phone and desktop widths:
 
 - A, Broadsheet: serif, article layout, figures in a side rail.
 - B, Spec sheet: document layout with a section outline and key-value tables.
 - C, Index: large grotesque type, with the case-study list in the hero.
 
-The prototype is throwaway. It lives in `prototypes/design-directions/` until the choice is made, then moves to the branch `prototype/design-directions`, out of `main`. The choice and the reasons get recorded here.
+A was chosen because it is closest to the brief's taste (editorial, typographic, calm) and reads best for long case studies. The owner accepted it as the recommended default.
+
+What A means for the build:
+
+- Type: Newsreader (variable, with its optical-size axis) for headings and body. Instrument Sans for labels, metadata, and navigation.
+- Colour: warm paper and ink, with one red accent. The dark theme is warm near-black with a salmon accent. All text pairs meet AA.
+- Layout: a ruled masthead, a hero with the scale figures in a side rail, section labels in a left column on wide screens, and a double rule between major sections.
+- Case studies appear on the home page as a numbered contents list, and each page is laid out as an article with metadata in the margin.
+
+The prototype is throwaway. It lives on the branch `prototype/design-directions`, out of `main`.
 
 Constraints that hold for any direction: no gradient hero, glowing cards, typing animation, or skill bars (R5.4); AA contrast in both themes (R6.1); transitions of 200 ms or less, removed under `prefers-reduced-motion` (R5.3).
 
@@ -54,7 +63,8 @@ Frontmatter, validated by a Zod schema in `src/content.config.ts`:
 | `summary` | string, 160 characters or fewer | Index row, meta description |
 | `order` | integer | Position in the index |
 | `employer` | string | Attribution |
-| `period` | string | Role dates as on the resume |
+| `role` | string | Job title as on the resume |
+| `period` | string, optional | Role dates as on the resume. Omitted for the Charter case studies, because the resume dates the role and not the individual projects |
 | `stack` | string[] | Listed on the page |
 | `figures` | `{ value, label }[]`, up to 3 | Outcome figures from the resume |
 | `diagram` | `"rag" \| "spec-harness" \| "evolve"`, optional | Which diagram component to render |
@@ -76,7 +86,8 @@ Typed constants for the hero copy, About, skill groups, experience, education, a
 | Site URL | `SITE_URL` | `http://localhost:4321` |
 | Base path | `BASE_PATH` | `/` |
 | Repository URL | `REPO_URL` | none; the spec and workflow links render only when it is set |
-| Credly URL | constant in the file | none; the certification renders as text until it is set |
+| Credly URL | constant in the file, or `CREDLY_URL` | none; the certification renders as text until it is set |
+| Resume PDF | `public/resume.pdf` | none; the download link renders only when the file exists |
 | Email, LinkedIn | constants in the file | from the resume |
 
 `astro.config.ts` passes the site URL and base path to Astro. Every internal link goes through one `href()` helper that prefixes the base path.
@@ -94,10 +105,11 @@ In GitHub Actions, the workflow sets `SITE_URL` and `BASE_PATH` from the outputs
 
 ### RagStepper
 
-- Six stages: ingest, chunk, retrieve, rerank, cited answer, evaluation gate. Each has a name and one sentence on why it exists. The data sits in a typed array next to the component.
-- Astro renders the component to HTML at build time. All six stages and sentences are in that HTML, so the content reads without JavaScript (R2.5).
-- After hydration, selecting a stage or pressing Previous or Next moves the highlight in the SVG and in the list. Nothing is hidden or shown, so the layout does not shift.
-- Stage controls are buttons. The current one carries `aria-current="step"`, and the change is announced through a polite live region.
+- Six stages: ingest, chunk, retrieve, rerank, cited answer, evaluation gate. Each has a name, the point at which it runs (on merge, on each query, or in CI), and one sentence on why it exists. The data sits in a typed module that the component and the page both import.
+- The diagram is one inline SVG. Positions are percentages and sizes are pixels, so it reflows from 360 pixels wide without shrinking the text. Stage labels inside the SVG are hidden on narrow screens, where the panel below names the current stage.
+- The six SVG nodes are the controls. Each has `role="button"`, a label, a tab stop, and Enter and Space handling. The current one carries `aria-current="step"`. Previous and Next buttons sit under the panel.
+- The panel shows the current stage's name and sentence and is a polite live region. It reserves its height, so stepping does not move the page.
+- Astro renders the component to HTML at build time with stage 1 selected. A `noscript` block after it lists all six stages and sentences, so the content reads without JavaScript (R2.5) and nothing shifts when JavaScript is on.
 - Hydration uses `client:visible`, so the script loads only when the diagram scrolls into view.
 
 ## 7. SEO
@@ -117,7 +129,7 @@ One workflow, `.github/workflows/deploy.yml`, with two jobs.
 |---|---|---|
 | 1 | Type check, `astro check` | Any type error |
 | 2 | Build | Schema violation, missing case-study section, any build error |
-| 3 | Content guard | Built HTML contains "TODO" or a phone-number pattern |
+| 3 | Content guard | Built HTML contains "TODO", a phone-number pattern, or a `tel:` link; the resume PDF contains a phone-number pattern; or a launch item is missing (the resume PDF, the Credly link) |
 | 4 | Playwright smoke test with axe | A page fails to load, a required element is missing, a request leaves the origin, or axe reports a violation |
 | 5 | Link check | Any broken internal link or anchor. External links are checked too, except LinkedIn, which rejects automated requests |
 | 6 | Lighthouse CI, mobile emulation | Any of the four categories scores below 95 on the home page, a case-study page, or `/built/` |
@@ -125,7 +137,9 @@ One workflow, `.github/workflows/deploy.yml`, with two jobs.
 
 **`deploy`** runs only on pushes to `main`, needs `verify`, and publishes the build artifact with `actions/deploy-pages`. It is the only job with `pages: write` and `id-token: write`. `verify` has `contents: read` only.
 
-Steps 3 and 7, and the axe scan in step 4, go beyond the five gates in the brief. Each is listed in section 10 for the owner to keep or cut.
+Steps 3 and 7, and the axe scan in step 4, go beyond the five gates in the brief. The owner kept all three.
+
+The content guard fails closed on the two launch items, so the first deploy waits until the resume PDF and the Credly URL are in place. `node scripts/content-guard.mjs --allow-incomplete` reports them as warnings instead, for local work.
 
 ## 9. Requirement coverage
 
@@ -152,11 +166,15 @@ Decided:
 3. `/built/` links to the spec files and the workflow in the repository, so a visitor sees the real files and their history.
 4. TODO markers stay in source and in `content-outline.md`. They never render (R4.2).
 
-Open, for the owner:
+Settled by the owner on 2026-12-17 ("go with your defaults"):
 
-1. Visual direction: A, B, or C.
-2. The three gates beyond the brief: content guard, axe scan, portability build. Keep or cut.
-3. Hero positioning line: see `content-outline.md`.
+5. Visual direction: A.
+6. The three gates beyond the brief stay.
+7. Hero positioning line: option 1 in `content-outline.md`.
+8. The drafted "why" sentences, the AI-SDLC Problem paragraph, and the education line stay as drafted.
+9. The site does not say which roles the owner is targeting. That was a question without a default, so the cautious answer applies until the owner says otherwise.
+
+Still open: the Credly URL and a resume PDF without the phone number. Both block the first deploy (section 8).
 
 ## 11. Risks
 

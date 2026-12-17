@@ -1,6 +1,6 @@
 # Requirements: portfolio site
 
-Status: draft, awaiting owner review
+Status: approved by the owner on 2026-12-17
 Owner: Kuladeep Allam
 Drafted: 2026-12-17
 
@@ -31,7 +31,7 @@ Each requirement ends with how it is verified. "Owner review" means a human chec
 4. THE site SHALL offer the resume as a PDF download.
 5. THE site SHALL NOT publish a phone number, in any page or in the downloadable PDF.
 
-Verified by: Playwright smoke test at 360 × 640 (1 to 4), content guard (5), owner review of the PDF (5).
+Verified by: Playwright smoke test at 360 × 640 (1 to 4), content guard on the built pages and on the text of the PDF (4, 5).
 
 ### R2. Case studies lead
 
@@ -66,7 +66,7 @@ Verified by: content guard (2), owner review (1, 3, 4).
 
 ### R5. Design
 
-1. THE site SHALL follow the visual direction the owner selects from the prototypes. Open until chosen.
+1. THE site SHALL follow the visual direction the owner selects from the prototypes. Chosen: direction A, Broadsheet.
 2. THE site SHALL have light and dark themes. It SHALL default to the system preference and SHALL remember a manual choice on the device.
 3. Motion SHALL be limited to short state transitions. WHILE the visitor's system requests reduced motion, THE site SHALL NOT animate.
 4. THE site SHALL NOT use a gradient hero, glowing cards, a typing animation, or skill progress bars.
