@@ -1,0 +1,863 @@
+/*
+ * Direction A, "Broadsheet", as revised. See .kiro/specs/portfolio-site/design.md, section 3.
+ *
+ * One 12-column grid with a single 4 / 8 split. Six type sizes. One spacing scale.
+ * Two rule weights. Two themes from one token set. No gradients, shadows, or
+ * decorative animation.
+ */
+
+/* ── Tokens ─────────────────────────────────────────────────────────────── */
+
+:root {
+  --bg: #f6f2ea;
+  --ink: #1b1a17;
+  --muted: #5e5a52;
+  --rule: #d5cdbe;
+  --accent: #9b2c1f;
+
+  /* Type: six sizes and no others. The smallest is 13px. */
+  --display: clamp(2.125rem, 1.4rem + 3.2vw, 3.5rem);
+  --figure: 2.25rem;
+  --heading: 1.35rem;
+  --body: 1.125rem;
+  --small: 0.9375rem;
+  --label: 0.8125rem;
+
+  /* Space: 4, 8, 12, 16, 24, 32, 48, 72, 96px. */
+  --s1: 0.25rem;
+  --s2: 0.5rem;
+  --s3: 0.75rem;
+  --s4: 1rem;
+  --s5: 1.5rem;
+  --s6: 2rem;
+  --s7: 3rem;
+  --s8: 4.5rem;
+  --s9: 6rem;
+
+  --content: 70rem; /* 1120px */
+  --measure: 34rem;
+  --gutter: var(--s5);
+  --section-gap: 4rem; /* 64px between sections on phones */
+  --lead-gap: var(--s6);
+  color-scheme: light;
+}
+
+@media (min-width: 800px) {
+  :root {
+    --heading: 1.5rem;
+    --gutter: var(--s7);
+    --section-gap: var(--s9);
+    --lead-gap: var(--s7);
+  }
+}
+
+/* Dark by system preference, unless the visitor chose light. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --bg: #161512;
+    --ink: #ece6da;
+    --muted: #a8a195;
+    --rule: #38342d;
+    --accent: #e8907f;
+    color-scheme: dark;
+  }
+}
+
+/* Dark by the visitor's choice. */
+:root[data-theme='dark'] {
+  --bg: #161512;
+  --ink: #ece6da;
+  --muted: #a8a195;
+  --rule: #38342d;
+  --accent: #e8907f;
+  color-scheme: dark;
+}
+
+/* ── Base ───────────────────────────────────────────────────────────────── */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-size: var(--body);
+  line-height: 1.6;
+  font-optical-sizing: auto;
+  font-variant-numeric: lining-nums;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+p,
+dl,
+dd,
+ol,
+ul,
+figure {
+  margin: 0;
+}
+
+ol,
+ul {
+  padding: 0;
+  list-style: none;
+}
+
+h1,
+h2,
+h3 {
+  font-size: inherit;
+  font-weight: 400;
+}
+
+a {
+  color: inherit;
+  text-decoration-line: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
+  color: var(--accent);
+}
+
+code {
+  font: inherit;
+  overflow-wrap: anywhere;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* The skip link moves focus here. The page itself needs no ring. */
+main:focus {
+  outline: none;
+}
+
+[id] {
+  scroll-margin-top: var(--s5);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0s !important;
+    animation-duration: 0s !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ── Type ───────────────────────────────────────────────────────────────── */
+
+.display {
+  font-size: var(--display);
+  line-height: 1.08;
+  letter-spacing: -0.018em;
+  text-wrap: balance;
+}
+
+.figure {
+  font-size: var(--figure);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.heading {
+  font-size: var(--heading);
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+.small {
+  font: 400 var(--small) / 1.5 var(--font-sans);
+}
+
+.label {
+  font: 600 var(--label) / 1.4 var(--font-sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.label--accent {
+  color: var(--accent);
+}
+
+/* Muted is for Small and Label text only. */
+.muted {
+  color: var(--muted);
+}
+
+.vh {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ── Grid ───────────────────────────────────────────────────────────────── */
+
+.wrap {
+  max-width: calc(var(--content) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+/*
+ * The one split: a left column of 4 and a right column of 8. A child with
+ * neither class takes a row of its own. One column below 800px.
+ */
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: var(--s2);
+}
+
+.split > .main {
+  max-width: var(--measure);
+}
+
+@media (min-width: 800px) {
+  .split {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--s5);
+    align-items: baseline;
+  }
+
+  .split > * {
+    grid-column: 1 / -1;
+  }
+
+  .split > .side {
+    grid-column: 1 / span 4;
+  }
+
+  .split > .main {
+    grid-column: 5 / span 8;
+  }
+}
+
+/* ── Sections and rows ──────────────────────────────────────────────────── */
+
+.section {
+  margin-top: var(--section-gap);
+  padding-top: var(--s4);
+  border-top: 1px solid var(--ink);
+}
+
+.section-label {
+  margin-bottom: var(--s5);
+}
+
+.row {
+  padding-block: var(--s5);
+  border-top: 1px solid var(--rule);
+}
+
+.row:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.row:last-child {
+  padding-bottom: 0;
+}
+
+.row-text {
+  margin-top: var(--s2);
+}
+
+.link-row {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--s5);
+  font: 500 var(--small) / 1.5 var(--font-sans);
+}
+
+.link-row a {
+  display: inline-block;
+  padding-block: var(--s2);
+}
+
+/* Links set as headings, and the link in the footer sentence, are at least 24px tall. */
+.heading > a,
+a.heading {
+  display: inline-block;
+}
+
+.foot p > a {
+  display: inline-block;
+  padding-block: var(--s1);
+}
+
+/* ── Masthead ───────────────────────────────────────────────────────────── */
+
+.skip {
+  position: absolute;
+  left: var(--gutter);
+  top: -6rem;
+  z-index: 10;
+  padding: var(--s2) var(--s3);
+  background: var(--bg);
+  font: 600 var(--small) / 1.5 var(--font-sans);
+}
+
+.skip:focus {
+  top: var(--s2);
+}
+
+.mast {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: var(--s5);
+  padding-block: var(--s3) var(--s2);
+  border-bottom: 1px solid var(--ink);
+}
+
+.mast-name {
+  padding-block: var(--s2);
+  font: 700 var(--small) / 1.5 var(--font-sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+.mast-nav {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--s4);
+  order: 3;
+  width: 100%;
+}
+
+.mast-nav a,
+.theme-toggle {
+  padding-block: var(--s2);
+  font: 600 var(--label) / 1.4 var(--font-sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--muted);
+}
+
+.mast-nav a:hover,
+.theme-toggle:hover {
+  color: var(--accent);
+}
+
+.theme-toggle {
+  order: 2;
+  margin: 0;
+  padding-inline: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+/* The toggle names the theme it switches to. */
+.when-dark {
+  display: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .when-light {
+    display: none;
+  }
+
+  :root:not([data-theme='light']) .when-dark {
+    display: inline;
+  }
+}
+
+:root[data-theme='dark'] .when-light {
+  display: none;
+}
+
+:root[data-theme='dark'] .when-dark {
+  display: inline;
+}
+
+@media (min-width: 800px) {
+  .mast-nav {
+    order: 2;
+    width: auto;
+    margin-left: auto;
+    column-gap: var(--s5);
+  }
+
+  .theme-toggle {
+    order: 3;
+  }
+}
+
+/* ── Hero and page heads ────────────────────────────────────────────────── */
+
+.hero,
+.page-head {
+  padding-top: var(--s6);
+}
+
+.hero-title,
+.page-title {
+  max-width: 58rem;
+  margin-top: var(--s3);
+}
+
+.hero-lede,
+.page-lede {
+  max-width: var(--measure);
+  margin-top: var(--s5);
+}
+
+.hero .link-row,
+.page-head .link-row {
+  margin-top: var(--s4);
+}
+
+/* Italic is used here and in the hero headline's emphasis, and nowhere else. */
+.standfirst {
+  max-width: var(--measure);
+  margin-top: var(--s4);
+  font-style: italic;
+}
+
+@media (min-width: 800px) {
+  .hero,
+  .page-head {
+    padding-top: var(--s8);
+  }
+}
+
+/* ── Scale strip ────────────────────────────────────────────────────────── */
+
+.scale {
+  margin-top: var(--lead-gap);
+}
+
+.scale > div {
+  padding-block: var(--s4);
+  border-top: 1px solid var(--rule);
+}
+
+.scale > div:last-child {
+  padding-bottom: 0;
+}
+
+@media (min-width: 800px) {
+  /* Three equal columns: they start at grid columns 1, 5, and 9. */
+  .scale {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: var(--s5);
+    border-top: 1px solid var(--rule);
+  }
+
+  .scale > div {
+    padding-block: var(--s5) 0;
+    border-top: 0;
+  }
+}
+
+/* ── Home page sections ─────────────────────────────────────────────────── */
+
+/* The whole case-study row is the link target. */
+.work-row {
+  position: relative;
+}
+
+.work-row a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.work-row:hover a {
+  color: var(--accent);
+}
+
+.skill-items li {
+  display: inline;
+}
+
+.skill-items li:not(:last-child)::after {
+  content: ', ';
+}
+
+.contact-email {
+  overflow-wrap: anywhere;
+}
+
+.contact .link-row {
+  margin-top: var(--s2);
+}
+
+/* ── Footer ─────────────────────────────────────────────────────────────── */
+
+.foot {
+  margin-top: var(--section-gap);
+  padding-block: var(--s4) var(--s7);
+  border-top: 1px solid var(--ink);
+}
+
+.foot .link-row {
+  margin-top: var(--s2);
+  font-weight: 400;
+}
+
+.foot-copy {
+  margin-top: var(--s2);
+}
+
+/* ── Case-study page ────────────────────────────────────────────────────── */
+
+.cs-body {
+  margin-top: var(--lead-gap);
+  row-gap: var(--s7);
+}
+
+.meta {
+  display: grid;
+  gap: var(--s4);
+}
+
+.meta dd {
+  margin-top: var(--s1);
+}
+
+.figures {
+  margin-top: var(--s5);
+}
+
+.figures > div {
+  padding-block: var(--s4);
+  border-top: 1px solid var(--rule);
+}
+
+.figures > div:last-child {
+  padding-bottom: 0;
+}
+
+.figures dd {
+  margin-top: var(--s1);
+}
+
+.prose h2 {
+  margin: var(--s6) 0 var(--s2);
+  font: 600 var(--label) / 1.4 var(--font-sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.prose h2:first-child {
+  margin-top: 0;
+}
+
+.prose p + p {
+  margin-top: var(--s3);
+}
+
+.pager .label {
+  display: block;
+  margin-bottom: var(--s1);
+}
+
+.pager {
+  row-gap: var(--s5);
+}
+
+/* ── Figures and diagrams ───────────────────────────────────────────────── */
+
+.fig-cap {
+  max-width: var(--measure);
+}
+
+.fig-cap .label {
+  display: block;
+  margin-bottom: var(--s2);
+}
+
+.fig-body {
+  margin-top: var(--s6);
+}
+
+/*
+ * The two static diagrams are drawn at natural size, so their text stays on
+ * the type scale: a row where the content is the full 1120px, a stack below.
+ */
+.dg {
+  display: block;
+  height: auto;
+}
+
+.dg text {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  fill: var(--ink);
+}
+
+.dg .dg-t {
+  font-weight: 600;
+}
+
+.dg .dg-s {
+  fill: var(--muted);
+}
+
+.dg .dg-l {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  fill: var(--muted);
+}
+
+.dg .dg-box,
+.dg .dg-line {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1;
+}
+
+.dg .dg-inner {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+
+.dg .dg-gate {
+  fill: var(--accent);
+  stroke: none;
+}
+
+.dg .dg-band {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1;
+}
+
+.dg-wide {
+  display: none;
+  width: 100%;
+}
+
+.dg-narrow {
+  width: 100%;
+  max-width: 19.5rem;
+}
+
+@media (min-width: 1216px) {
+  .dg-wide {
+    display: block;
+  }
+
+  .dg-narrow {
+    display: none;
+  }
+}
+
+/* ── RAG stepper (React island) ─────────────────────────────────────────── */
+
+.rag-svg {
+  display: block;
+  width: 100%;
+  height: 78px;
+  overflow: visible;
+}
+
+.rag-svg text {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.rag-group-label,
+.rag-name {
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  fill: var(--muted);
+}
+
+.rag-bracket,
+.rag-line {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1;
+}
+
+.rag-bracket {
+  stroke: var(--muted);
+}
+
+.rag-line--dashed {
+  stroke-dasharray: 4 4;
+}
+
+.rag-node {
+  cursor: pointer;
+}
+
+.rag-node:focus {
+  outline: none;
+}
+
+.rag-hit {
+  fill: transparent;
+}
+
+.rag-hit--name {
+  display: none;
+}
+
+.rag-ring {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 2;
+}
+
+.rag-node:focus-visible .rag-ring {
+  stroke: var(--accent);
+}
+
+.rag-dot {
+  fill: var(--bg);
+  stroke: var(--ink);
+  stroke-width: 1;
+  transition: fill 0.15s;
+}
+
+.rag-num {
+  fill: var(--ink);
+  pointer-events: none;
+}
+
+.rag-name {
+  display: none;
+  pointer-events: none;
+}
+
+.rag-node[data-state='done'] .rag-dot {
+  fill: var(--ink);
+}
+
+.rag-node[data-state='done'] .rag-num {
+  fill: var(--bg);
+}
+
+.rag-node[data-state='current'] .rag-dot {
+  fill: var(--accent);
+  stroke: var(--accent);
+}
+
+.rag-node[data-state='current'] .rag-num {
+  fill: var(--bg);
+}
+
+.rag-node[data-state='current'] .rag-name {
+  fill: var(--ink);
+}
+
+.rag-panel {
+  margin-top: var(--s5);
+  row-gap: var(--s1);
+}
+
+/*
+ * Room for the longest sentence plus a line to spare, so stepping does not
+ * move the page. The smoke test steps through every stage to check it.
+ */
+.rag-why {
+  min-height: calc(6 * 1.6em);
+}
+
+.rag-controls {
+  display: flex;
+  gap: var(--s3);
+  margin-top: var(--s4);
+}
+
+.rag-controls button {
+  min-height: 2.75rem;
+  padding: 0 var(--s4);
+  border: 1px solid var(--ink);
+  background: none;
+  color: var(--ink);
+  font: 500 var(--small) / 1 var(--font-sans);
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+}
+
+.rag-controls button:hover {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.rag-fallback {
+  max-width: var(--measure);
+  margin-top: var(--s5);
+  padding-left: var(--s5);
+  list-style: decimal;
+}
+
+.rag-fallback li + li {
+  margin-top: var(--s3);
+}
+
+@media (min-width: 500px) {
+  .rag-why {
+    min-height: calc(4 * 1.6em);
+  }
+}
+
+@media (min-width: 800px) {
+  /* One gap wider than the content, so a sixth of the SVG is two columns of the page grid. */
+  .rag-svg {
+    width: calc(100% + var(--s5));
+  }
+}
+
+@media (min-width: 1040px) {
+  .rag-svg {
+    height: 106px;
+  }
+
+  .rag-name,
+  .rag-hit--name {
+    display: inline;
+  }
+}
+
+/* Hidden when JavaScript is off: controls that cannot work without it. */
+.no-js .js-only {
+  display: none !important;
+}

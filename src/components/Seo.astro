@@ -1,0 +1,44 @@
+---
+import { profile } from '../data/profile';
+import { absoluteUrl } from '../lib/paths';
+
+interface Props {
+  title: string;
+  description: string;
+  type?: 'website' | 'article';
+  jsonLd?: Record<string, unknown>;
+  noindex?: boolean;
+  /** Path under the site root, for a page whose address is not its route. The 404 page is served as 404.html. */
+  canonicalPath?: string;
+}
+
+const { title, description, type = 'website', jsonLd, noindex = false, canonicalPath } = Astro.props;
+
+// Astro.url.pathname already includes the base path.
+const canonical =
+  canonicalPath === undefined
+    ? new URL(Astro.url.pathname, Astro.site).toString()
+    : absoluteUrl(canonicalPath, Astro.site);
+const ogImage = absoluteUrl('og.png', Astro.site);
+// "<" is escaped so the JSON can never close its own script element.
+const jsonLdText = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : undefined;
+---
+
+<title>{title}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonical} />
+{noindex && <meta name="robots" content="noindex" />}
+<meta property="og:type" content={type} />
+<meta property="og:site_name" content={profile.name} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+<meta property="og:image" content={ogImage} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta
+  property="og:image:alt"
+  content={`${profile.name}. Senior full-stack and cloud engineer. Specs before code, evaluation gates before deploy.`}
+/>
+<meta name="twitter:card" content="summary_large_image" />
+{jsonLdText && <script type="application/ld+json" is:inline set:html={jsonLdText} />}

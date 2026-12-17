@@ -1,0 +1,149 @@
+---
+import { site } from '../../site.config';
+import { gates } from '../data/gates';
+import { profile } from '../data/profile';
+import Base from '../layouts/Base.astro';
+import { twoDigits } from '../lib/work';
+
+const SPECS = '.kiro/specs/portfolio-site';
+const WORKFLOW = '.github/workflows/deploy.yml';
+
+/** Links render only when the build knows where the repository is. CI sets REPO_URL. */
+const inRepo = (path: string): string | undefined =>
+  site.repoUrl ? `${site.repoUrl}/blob/${site.repoBranch}/${path}` : undefined;
+
+const files = [
+  { name: 'Requirements', path: `${SPECS}/requirements.md`, about: 'What the site must do, and how each requirement is checked.' },
+  { name: 'Design', path: `${SPECS}/design.md`, about: 'The stack, the content model, the visual system, and the gates.' },
+  { name: 'Tasks', path: `${SPECS}/tasks.md`, about: 'The build order, ticked as each task was finished.' },
+  { name: 'Content outline', path: `${SPECS}/content-outline.md`, about: 'Every fact on the site, traced to my resume.' },
+  { name: 'CI workflow', path: WORKFLOW, about: 'Runs the gates on every commit and deploys only when all of them pass.' },
+];
+const runsUrl = site.repoUrl ? `${site.repoUrl}/actions/workflows/deploy.yml` : undefined;
+
+const steps = [
+  {
+    name: 'Specs',
+    text: 'Short requirements, design, and task specs were written into the repository and reviewed before any site code.',
+  },
+  {
+    name: 'Design',
+    text: 'Three visual directions were prototyped as a hero plus one case-study section, and I chose one before the full site was built.',
+  },
+  {
+    name: 'Code',
+    text: 'The site was then built to the specs in Astro and TypeScript, with React only for the one interactive diagram.',
+  },
+  {
+    name: 'Gates',
+    text: 'Every commit to the main branch runs the gates below. If one fails, nothing deploys.',
+  },
+];
+---
+
+<Base
+  title={`How this site was built · ${profile.name}`}
+  description="The specs, the CI workflow, and the gates behind this site, and who did what."
+>
+  <header class="page-head">
+    <p class="label">Colophon</p>
+    <h1 class="display page-title">How this site was built</h1>
+    <p class="page-lede">
+      The brief asked for a portfolio that leads with case studies, and for the site itself to be evidence of how I
+      work. So it was built the way I build at work: specs before code, and deployment gated in CI on real checks.
+    </p>
+  </header>
+
+  <section class="section" aria-labelledby="process-title">
+    <h2 class="label section-label" id="process-title">Process</h2>
+    <ol class="rows" role="list">
+      {
+        steps.map((step, index) => (
+          <li class="row split">
+            <span class="label" aria-hidden="true">
+              {twoDigits(index + 1)}
+            </span>
+            <h3 class="heading side">{step.name}</h3>
+            <p class="main">{step.text}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <section class="section" id="specs" aria-labelledby="specs-title">
+    <h2 class="label section-label" id="specs-title">Specs and workflow</h2>
+    <ul class="rows" role="list">
+      {
+        files.map((file) => (
+          <li class="row split">
+            <h3 class="label side">{file.name}</h3>
+            <div class="main">
+              <p>{file.about}</p>
+              <p class="small" data-check="spec-file">
+                {inRepo(file.path) ? (
+                  <a href={inRepo(file.path)}>
+                    <code>{file.path}</code>
+                  </a>
+                ) : (
+                  <code>{file.path}</code>
+                )}
+              </p>
+            </div>
+          </li>
+        ))
+      }
+      {
+        runsUrl && (
+          <li class="row split">
+            <h3 class="label side">Run history</h3>
+            <div class="main">
+              <p>Each run of the workflow, with the result of every gate.</p>
+              <p class="small">
+                <a href={runsUrl} data-check="workflow-runs">
+                  Workflow runs
+                </a>
+              </p>
+            </div>
+          </li>
+        )
+      }
+    </ul>
+  </section>
+
+  <section class="section" id="gates" aria-labelledby="gates-title">
+    <h2 class="label section-label" id="gates-title">Gates</h2>
+    <ol class="rows" role="list" data-check="gates">
+      {
+        gates.map((gate, index) => (
+          <li class="row split">
+            <span class="label" aria-hidden="true">
+              {twoDigits(index + 1)}
+            </span>
+            <h3 class="heading side">{gate.name}</h3>
+            <div class="main">
+              <p>{gate.failsWhen}</p>
+              <p class="small muted">
+                <code>npm run {gate.script}</code>
+              </p>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <section class="section" id="who" aria-labelledby="who-title">
+    <h2 class="label section-label" id="who-title">Who did what</h2>
+    <ul class="rows" role="list">
+      <li class="row split">
+        <h3 class="label side">Me</h3>
+        <p class="main">I wrote the brief, reviewed the specs, and chose the design before any site code was written.</p>
+      </li>
+      <li class="row split">
+        <h3 class="label side">Kiro</h3>
+        <p class="main">Kiro, an AI agent, drafted the specs and wrote the code.</p>
+      </li>
+    </ul>
+  </section>
+</Base>

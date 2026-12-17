@@ -1,0 +1,133 @@
+---
+import Evolve from '../../components/diagrams/Evolve.astro';
+import SpecHarness from '../../components/diagrams/SpecHarness.astro';
+import { profile } from '../../data/profile';
+import { ragStages } from '../../data/rag-stages';
+import RagStepper from '../../islands/RagStepper';
+import Base from '../../layouts/Base.astro';
+import { href } from '../../lib/paths';
+import { getCaseStudies, renderCaseStudy, twoDigits, workPath, type CaseStudy } from '../../lib/work';
+
+export async function getStaticPaths() {
+  const all = await getCaseStudies();
+  return all.map((entry, index) => ({
+    params: { slug: entry.id },
+    props: { entry, index, total: all.length, previous: all[index - 1], next: all[index + 1] },
+  }));
+}
+
+interface Props {
+  entry: CaseStudy;
+  index: number;
+  total: number;
+  previous?: CaseStudy;
+  next?: CaseStudy;
+}
+
+const { entry, index, total, previous, next } = Astro.props;
+const { Content } = await renderCaseStudy(entry);
+const { title, summary, employer, role, period, stack, figures, diagram } = entry.data;
+
+/** The caption is each diagram's text alternative, so it says everything the drawing does. */
+const captions = {
+  rag: 'From merged change to cited answer. Two stages run on merge, three on each query, and the last one in CI.',
+  'spec-harness':
+    'Requirements, design, and task specs are each reviewed before any code is generated. Agent hooks then check the generated code against coding standards, ahead of code review.',
+  evolve:
+    'A React and TypeScript admin UI, including the Task Source Form Builder, calls a .NET 10 REST and GraphQL API that enforces claim-based, app-scope authorization, backed by SQL Server. One canonical Data Element model spans all three.',
+} as const;
+
+const all = { title: 'All case studies', to: href('#work') };
+const before = previous ? { title: previous.data.title, to: href(workPath(previous)) } : all;
+const after = next ? { title: next.data.title, to: href(workPath(next)) } : all;
+---
+
+<Base title={`${title} · ${profile.name}`} description={summary} type="article">
+  <article>
+    <header class="page-head">
+      <p class="label">Case study {twoDigits(index + 1)} of {twoDigits(total)} · {employer}</p>
+      <h1 class="display page-title">{title}</h1>
+      <p class="heading standfirst">{summary}</p>
+    </header>
+
+    <div class="section split cs-body">
+      <div class="side">
+        <dl class="meta">
+          <div>
+            <dt class="label">Role</dt>
+            <dd class="small">{role}</dd>
+          </div>
+          {
+            period && (
+              <div>
+                <dt class="label">Period</dt>
+                <dd class="small">{period}</dd>
+              </div>
+            )
+          }
+          <div>
+            <dt class="label">Stack</dt>
+            <dd class="small">{stack.join(', ')}</dd>
+          </div>
+        </dl>
+        <dl class="figures">
+          {
+            figures.map((figure) => (
+              <div>
+                <dt class="figure">{figure.value}</dt>
+                <dd class="small muted">{figure.label}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+      <div class="main prose">
+        <Content />
+      </div>
+    </div>
+
+    {
+      diagram && (
+        <figure class="section">
+          <figcaption class="fig-cap small" id="fig-caption">
+            <span class="label">Fig. 1</span>
+            {captions[diagram]}
+            {diagram === 'rag' && <span class="js-only"> Select a stage, or use Previous and Next.</span>}
+          </figcaption>
+          <div class="fig-body">
+            {diagram === 'rag' && (
+              <>
+                <RagStepper client:visible />
+                <noscript>
+                  <ol class="rag-fallback">
+                    {ragStages.map((stage) => (
+                      <li>
+                        <strong>{stage.name}</strong> ({stage.when.toLowerCase()}). {stage.why}
+                      </li>
+                    ))}
+                  </ol>
+                </noscript>
+              </>
+            )}
+            {diagram === 'spec-harness' && <SpecHarness describedBy="fig-caption" />}
+            {diagram === 'evolve' && <Evolve describedBy="fig-caption" />}
+          </div>
+        </figure>
+      )
+    }
+
+    <nav class="section" aria-labelledby="more-title">
+      <h2 class="label section-label" id="more-title">More case studies</h2>
+      <div class="split pager">
+        <p class="side">
+          <span class="label">Previous</span>
+          <a class="heading" href={before.to}>{before.title}</a>
+        </p>
+        <p class="main">
+          <span class="label">Next</span>
+          <a class="heading" href={after.to}>{after.title}</a>
+        </p>
+      </div>
+    </nav>
+  </article>
+</Base>

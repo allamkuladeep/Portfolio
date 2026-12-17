@@ -1,0 +1,183 @@
+---
+import { site } from '../../site.config';
+import CaseStudyIndex from '../components/CaseStudyIndex.astro';
+import { profile } from '../data/profile';
+import Base from '../layouts/Base.astro';
+import { absoluteUrl, href } from '../lib/paths';
+import { getCaseStudies } from '../lib/work';
+
+const caseStudies = await getCaseStudies();
+const { hero, scale, about, skills, experience, education, certification } = profile;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: profile.name,
+  url: absoluteUrl('', Astro.site),
+  jobTitle: profile.jobTitle,
+  description: profile.metaDescription,
+  email: `mailto:${site.email}`,
+  sameAs: [site.linkedinUrl],
+  address: {
+    '@type': 'PostalAddress',
+    addressLocality: 'St. Louis',
+    addressRegion: 'MO',
+    addressCountry: 'US',
+  },
+  alumniOf: { '@type': 'CollegeOrUniversity', name: education.school },
+  knowsAbout: [
+    '.NET',
+    'React',
+    'TypeScript',
+    'Microsoft Azure',
+    'Google Kubernetes Engine',
+    'Retrieval-augmented generation',
+    'Spec-driven development',
+  ],
+  hasCredential: {
+    '@type': 'EducationalOccupationalCredential',
+    name: certification.name,
+    recognizedBy: { '@type': 'Organization', name: certification.issuer },
+  },
+};
+---
+
+<Base
+  title={`${profile.name} · Senior full-stack and cloud engineer`}
+  description={profile.metaDescription}
+  jsonLd={jsonLd}
+>
+  <section class="hero" aria-labelledby="hero-title">
+    <p class="label label--accent">{hero.kicker.join(' · ')}</p>
+    <h1 class="display hero-title" id="hero-title">{hero.lead} <em>{hero.emphasis}</em></h1>
+    <p class="hero-lede">{hero.lede}</p>
+    <ul class="link-row" role="list">
+      <li><a href={href('#work')}>Case studies</a></li>
+      <li><a href={`mailto:${site.email}`}>Email</a></li>
+      <li><a href={site.linkedinUrl} rel="me">LinkedIn</a></li>
+      {
+        site.hasResume && (
+          <li>
+            <a href={href('resume.pdf')} download="Kuladeep-Allam-Resume.pdf" data-check="resume-link">
+              Resume (PDF)
+            </a>
+          </li>
+        )
+      }
+    </ul>
+
+    <h2 class="vh">Scale</h2>
+    <dl class="scale">
+      {
+        scale.map((figure) => (
+          <div>
+            <dt class="figure">{figure.value}</dt>
+            <dd>{figure.label}</dd>
+            <dd class="small muted">{figure.source}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </section>
+
+  <section class="section" id="work" aria-labelledby="work-title">
+    <h2 class="label section-label" id="work-title">Case studies</h2>
+    <CaseStudyIndex entries={caseStudies} />
+  </section>
+
+  <section class="section" id="about" aria-labelledby="about-title">
+    <h2 class="label section-label" id="about-title">About</h2>
+    <div class="split">
+      <p class="main">{about}</p>
+    </div>
+  </section>
+
+  <section class="section" id="skills" aria-labelledby="skills-title">
+    <h2 class="label section-label" id="skills-title">Skills</h2>
+    <ul class="rows" role="list">
+      {
+        skills.map((group) => (
+          <li class="row split">
+            <h3 class="label side">{group.group}</h3>
+            <ul class="main skill-items" role="list">
+              {group.items.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="section" id="experience" aria-labelledby="experience-title">
+    <h2 class="label section-label" id="experience-title">Experience</h2>
+    <ol class="rows" role="list">
+      {
+        experience.map((role) => (
+          <li class="row split">
+            <p class="small muted side">{role.dates}</p>
+            <div class="main">
+              <h3 class="heading">{role.title}</h3>
+              <p class="small muted">{[role.employer, role.location].filter(Boolean).join(' · ')}</p>
+              <p class="row-text">{role.summary}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <section class="section" id="certification" aria-labelledby="certification-title">
+    <h2 class="label section-label" id="certification-title">Certification and education</h2>
+    <ul class="rows" role="list">
+      <li class="row split">
+        <h3 class="label side">Certification</h3>
+        <div class="main">
+          <p class="heading">{certification.name}</p>
+          <p class="small muted">
+            {certification.issuer}
+            {
+              site.credlyUrl && (
+                <>
+                  {' · '}
+                  <a href={site.credlyUrl} data-check="credly-link">
+                    Verify on Credly
+                  </a>
+                </>
+              )
+            }
+          </p>
+        </div>
+      </li>
+      <li class="row split" id="education">
+        <h3 class="label side">Education</h3>
+        <div class="main">
+          <p class="heading">{education.degree}</p>
+          <p class="small muted">{[education.school, education.location, education.years].join(' · ')}</p>
+        </div>
+      </li>
+    </ul>
+  </section>
+
+  <section class="section contact" id="contact" aria-labelledby="contact-title">
+    <h2 class="label section-label" id="contact-title">Contact</h2>
+    <div class="split">
+      <div class="main">
+        <p class="heading contact-email"><a href={`mailto:${site.email}`}>{site.email}</a></p>
+        <ul class="link-row" role="list">
+          <li><a href={site.linkedinUrl} rel="me">LinkedIn</a></li>
+          {
+            site.hasResume && (
+              <li>
+                <a href={href('resume.pdf')} download="Kuladeep-Allam-Resume.pdf">
+                  Resume (PDF)
+                </a>
+              </li>
+            )
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
+</Base>

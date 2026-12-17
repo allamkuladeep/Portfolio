@@ -1,0 +1,30 @@
+---
+/**
+ * The case studies as rows on the home page: number and title on the left,
+ * the one-sentence summary on the right. The whole row is the link target.
+ */
+import { href } from '../lib/paths';
+import { twoDigits, workPath, type CaseStudy } from '../lib/work';
+
+interface Props {
+  entries: CaseStudy[];
+}
+
+const { entries } = Astro.props;
+---
+
+<ol class="rows" role="list">
+  {
+    entries.map((entry, index) => (
+      <li class="row split work-row">
+        <span class="label" aria-hidden="true">
+          {twoDigits(index + 1)}
+        </span>
+        <h3 class="heading side">
+          <a href={href(workPath(entry))}>{entry.data.title}</a>
+        </h3>
+        <p class="main">{entry.data.summary}</p>
+      </li>
+    ))
+  }
+</ol>

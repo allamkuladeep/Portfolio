@@ -1,0 +1,33 @@
+---
+import { site } from '../../site.config';
+import { gates } from '../data/gates';
+import { profile } from '../data/profile';
+import { href } from '../lib/paths';
+
+const numberWords = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+const gateCount = numberWords[gates.length] ?? String(gates.length);
+const year = new Date().getFullYear();
+---
+
+<footer class="wrap">
+  <div class="foot small">
+    <p>
+      Built from specs. Deploys only after {gateCount} gates pass.{' '}
+      <a href={href('built/')}>How this site was built</a>
+    </p>
+    <ul class="link-row" role="list">
+      <li><a href={`mailto:${site.email}`}>Email</a></li>
+      <li><a href={site.linkedinUrl} rel="me">LinkedIn</a></li>
+      {
+        site.hasResume && (
+          <li>
+            <a href={href('resume.pdf')} download="Kuladeep-Allam-Resume.pdf">
+              Resume (PDF)
+            </a>
+          </li>
+        )
+      }
+    </ul>
+    <p class="foot-copy muted">© {year} {profile.name}</p>
+  </div>
+</footer>

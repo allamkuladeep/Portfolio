@@ -101,7 +101,7 @@ Italic appears in two places only: the emphasised clause of the hero headline an
 
 **Other pages.** Case-study pages use the same grid and scale: a Label line, the title at Display size, the standfirst, then the 4 / 8 split with role, stack, and figures on the left and the Problem, Approach, and Outcome prose on the right. The diagram spans the full width beneath, and the links to the neighbouring case studies form the last section. `/built/` and the 404 page use the same section and row patterns.
 
-**Diagrams.** Text inside the SVG diagrams uses the Small and Label sizes. The two static diagrams are drawn at their natural size in two forms: a row at 1216 px and wider, where the content is the full 1120 px, and a stack below that.
+**Diagrams.** Text inside the SVG diagrams uses the Small and Label sizes. The stepper's six nodes sit at the left edges of six equal columns, each two columns of the page grid. The two static diagrams are drawn at their natural size in two forms: a row at 1216 px and wider, where the content is the full 1120 px, and a stack below that.
 
 The copy changes that come with this revision are in `content-outline.md`. No fact changed.
 
@@ -169,7 +169,7 @@ In GitHub Actions, the workflow sets `SITE_URL` and `BASE_PATH` from the outputs
 ## 7. SEO
 
 - A unique title and description per page, from the collection entry or the page.
-- A canonical URL built from the site URL and base path.
+- A canonical URL built from the site URL and base path. The 404 page is also marked `noindex` and is left out of the sitemap.
 - One Open Graph image, 1200 × 630, rendered once from an HTML template by a script and committed to `public/`.
 - `sitemap-index.xml` from the integration, and a `robots.txt` that points to it.
 
@@ -189,7 +189,9 @@ One workflow, `.github/workflows/deploy.yml`, with two jobs.
 | 6 | Lighthouse CI, mobile emulation | Any of the four categories scores below 95 on the home page, a case-study page, or `/built/` |
 | 7 | Portability build | A build under a non-root base path fails the link check |
 
-**`deploy`** runs only on pushes to `main`, needs `verify`, and publishes the build artifact with `actions/deploy-pages`. It is the only job with `pages: write` and `id-token: write`. `verify` has `contents: read` only.
+**`deploy`** runs only on pushes to `main`, needs `verify`, and publishes the build artifact with `actions/deploy-pages`. It is the only job with `pages: write` and `id-token: write`. `verify` has read-only permissions: `contents: read`, and `pages: read` so that `actions/configure-pages` can read the site's address. The artifact it uploads is the build the gates checked, and `deploy` does not rebuild.
+
+Gates 4 to 7 serve the build with `scripts/serve.mjs`, a small static server that answers only under the base path. The smoke test and Lighthouse drive the Chrome already installed on the machine or runner, so no browser is downloaded.
 
 Steps 3 and 7, and the axe scan in step 4, go beyond the five gates in the brief. The owner kept all three.
 
