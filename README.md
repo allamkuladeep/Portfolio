@@ -77,6 +77,8 @@ In GitHub Actions the workflow sets `SITE_URL` and `BASE_PATH` from the reposito
 
 ## Deploy
 
+For the first deploy, `bash scripts/first-deploy.sh` walks through the steps below one at a time. It checks the machine, adds the two launch items, runs the gates, and pushes only when you confirm. On Windows, run it in Git Bash. It is safe to stop and run again.
+
 GitHub Pages, through the workflow:
 
 1. Create the repository on GitHub. For a site served from the root, name it `<username>.github.io`.

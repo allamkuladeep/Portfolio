@@ -67,3 +67,6 @@ Tasks 1 to 3 come before any site code. Task 3 is a stop: nothing after it start
 - [x] 15. Hand off (stop before pushing)
   - Summarize what was built, the manual deployment steps, the open TODOs, and anything that could not be verified.
   - _Requirements: R10.4_
+- [x] 16. First-deploy wizard
+  - `scripts/first-deploy.sh` walks the owner through the manual steps on his own machine: the two launch items, the gates, the GitHub repository, the Pages source, and the push. Added at the owner's request after the hand-off.
+  - _Requirements: R10.4_
