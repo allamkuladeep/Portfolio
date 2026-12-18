@@ -7,9 +7,7 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 
-// TODO(owner): paste the Credly badge URL between the quotes. Until then the
-// certification renders without a link and the content guard blocks the deploy.
-const CREDLY_URL = '';
+const CREDLY_URL = 'https://www.credly.com/badges/ece0b574-def6-4d82-b5ec-5d3917bcb546/linked_in_profile';
 
 const env = (key: string): string | undefined => {
   const value = process.env[key]?.trim();
