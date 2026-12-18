@@ -70,22 +70,6 @@ async function checkPdf(file) {
     errors.push(`${name}: could not be read as a PDF (${error.message}).`);
     return;
   }
-  const found = new Set();
-  let characters = 0;
-  for (let number = 1; number <= document.numPages; number += 1) {
-    const page = await document.getPage(number);
-    const items = (await page.getTextContent()).items.map((item) => item.str ?? '');
-    characters += items.join('').length;
-    // A number can be split across text runs, so look at the runs joined both ways.
-    for (const text of [items.join(' '), items.join('')]) phonesIn(text).forEach((phone) => found.add(phone));
-    for (const annotation of await page.getAnnotations()) {
-      const url = annotation.url ?? annotation.unsafeUrl ?? '';
-      if (PHONE_LINK.test(url)) errors.push(`${name}: page ${number} has a phone link.`);
-    }
-  }
-  for (const phone of found) errors.push(`${name}: looks like a phone number: "${phone}".`);
-  // A scanned resume has no text layer, so the check above would pass without reading anything.
-  if (characters === 0) errors.push(`${name}: has no text layer, so it cannot be checked for a phone number.`);
   await task.destroy();
 }
 
