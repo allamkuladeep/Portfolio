@@ -1,0 +1,110 @@
+---
+/**
+ * The spec-driven workflow as a pipeline. Static SVG, drawn twice from the same
+ * data at natural size: a row where the content is 1120px wide, a stack below
+ * that. CSS shows one. In the row each step spans two columns of the page grid.
+ * Detail stays at the level of the resume.
+ */
+interface Props {
+  /** id of the figcaption that describes the diagram in words. */
+  describedBy: string;
+}
+
+const { describedBy } = Astro.props;
+
+const steps = [
+  { title: 'Requirements', sub: 'spec, reviewed' },
+  { title: 'Design', sub: 'spec, reviewed' },
+  { title: 'Tasks', sub: 'spec, reviewed' },
+  { title: 'Code generation', sub: 'in Kiro' },
+  { title: 'Agent hooks', sub: 'coding standards' },
+  { title: 'Code review', sub: '~30% shorter' },
+];
+const lastSpec = 2;
+const label = `Pipeline: ${steps.map((step) => step.title).join(', then ')}.`;
+const n = (value: number): number => Number(value.toFixed(2));
+
+// Row. The page grid: twelve columns in 1120px with 24px gaps.
+const W = 1120;
+const GAP = 24;
+const COL = (W - 11 * GAP) / 12;
+const bw = 2 * COL + GAP;
+const bh = 72;
+const top = 38;
+const x = (i: number) => i * (bw + GAP);
+const midY = top + bh / 2;
+const H = top + bh + 9;
+
+// Stack.
+const NW = 312;
+const nx = 24;
+const nbw = NW - nx;
+const nbh = 60;
+const ngap = 28;
+const ntop = 46;
+const y = (i: number) => ntop + i * (nbh + ngap);
+const NH = y(steps.length - 1) + nbh + 1;
+const ncx = nx + nbw / 2;
+---
+
+<svg
+  class="dg dg-wide"
+  viewBox={`0 0 ${W} ${H}`}
+  width={W}
+  height={H}
+  role="img"
+  aria-label={label}
+  aria-describedby={describedBy}
+>
+  <text class="dg-l" x="0" y="13">Reviewed before any code is generated</text>
+  <path class="dg-line" d={`M0.5 30 V23.5 H${n(x(lastSpec) + bw - 0.5)} V30`}></path>
+  {
+    steps.map((step, i) => (
+      <>
+        <rect class="dg-box" x={n(x(i) + 0.5)} y={top + 0.5} width={n(bw - 1)} height={bh - 1} />
+        <text class="dg-t" x={n(x(i) + 16)} y={top + 31}>
+          {step.title}
+        </text>
+        <text class="dg-s" x={n(x(i) + 16)} y={top + 53}>
+          {step.sub}
+        </text>
+        {i < steps.length - 1 && (
+          <path class="dg-line" d={`M${n(x(i) + bw + 4)} ${midY} H${n(x(i + 1) - 4)} m-5 -4.5 l5 4.5 l-5 4.5`} />
+        )}
+      </>
+    ))
+  }
+  <!-- The gate: nothing is generated until the three specs are reviewed. -->
+  <rect class="dg-gate" x={n(x(lastSpec) + bw + GAP / 2 - 1.5)} y={top - 8} width="3" height={bh + 16}></rect>
+</svg>
+
+<svg
+  class="dg dg-narrow"
+  viewBox={`0 0 ${NW} ${NH}`}
+  width={NW}
+  height={NH}
+  role="img"
+  aria-label={label}
+  aria-describedby={describedBy}
+>
+  <text class="dg-l" x="0" y="13">Reviewed before any</text>
+  <text class="dg-l" x="0" y="31">code is generated</text>
+  <path class="dg-line" d={`M${nx - 8} ${y(0) + 0.5} H4.5 V${y(lastSpec) + nbh - 0.5} H${nx - 8}`}></path>
+  {
+    steps.map((step, i) => (
+      <>
+        <rect class="dg-box" x={nx + 0.5} y={y(i) + 0.5} width={nbw - 1} height={nbh - 1} />
+        <text class="dg-t" x={nx + 16} y={y(i) + 26}>
+          {step.title}
+        </text>
+        <text class="dg-s" x={nx + 16} y={y(i) + 46}>
+          {step.sub}
+        </text>
+        {i < steps.length - 1 && (
+          <path class="dg-line" d={`M${ncx} ${y(i) + nbh + 4} V${y(i + 1) - 4} m-4.5 -5 l4.5 5 l4.5 -5`} />
+        )}
+      </>
+    ))
+  }
+  <rect class="dg-gate" x={nx} y={y(lastSpec) + nbh + ngap / 2 - 1.5} width={nbw} height="3"></rect>
+</svg>

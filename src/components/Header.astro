@@ -1,0 +1,22 @@
+---
+import { profile } from '../data/profile';
+import { href } from '../lib/paths';
+import ThemeToggle from './ThemeToggle.astro';
+
+const nav = [
+  { label: 'Work', to: href('#work') },
+  { label: 'About', to: href('#about') },
+  { label: 'Experience', to: href('#experience') },
+  { label: 'Contact', to: href('#contact') },
+];
+---
+
+<header class="wrap">
+  <div class="mast">
+    <a class="mast-name" href={href()}>{profile.name}</a>
+    <nav class="mast-nav" aria-label="Sections">
+      {nav.map((item) => <a href={item.to}>{item.label}</a>)}
+    </nav>
+    <ThemeToggle />
+  </div>
+</header>

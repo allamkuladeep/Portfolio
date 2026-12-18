@@ -1,0 +1,14 @@
+---
+/**
+ * Switches between the light and dark themes.
+ *
+ * The button names the theme it switches to, and CSS shows the right label, so
+ * nothing flashes on load. The scripts that apply and store the choice are in
+ * Base.astro. Without JavaScript the button is hidden and the system preference applies.
+ */
+---
+
+<button class="theme-toggle js-only" type="button" data-theme-toggle>
+  <span class="when-light">Dark<span class="vh"> theme</span></span>
+  <span class="when-dark">Light<span class="vh"> theme</span></span>
+</button>

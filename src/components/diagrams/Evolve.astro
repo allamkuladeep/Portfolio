@@ -1,0 +1,185 @@
+---
+/**
+ * The re-architected Evolve configuration platform. Static SVG, drawn twice at
+ * natural size: three columns where the content is 1120px wide, a stack below
+ * that. CSS shows one. In the row each tier spans four columns of the page grid.
+ * Names and relationships are only those the resume states.
+ */
+interface Props {
+  /** id of the figcaption that describes the diagram in words. */
+  describedBy: string;
+}
+
+const { describedBy } = Astro.props;
+
+const label =
+  'Architecture: a React and TypeScript admin UI, a .NET 10 REST and GraphQL API, and SQL Server, with one canonical Data Element model across all three.';
+
+interface Tier {
+  title: string;
+  sub?: string;
+  /** A part of the tier that the resume names. The sub is given as lines for the stack. */
+  inner?: { title: string; sub: string[] };
+  /** Where authorization is enforced. */
+  gate?: boolean;
+}
+
+const tiers: Tier[] = [
+  {
+    title: 'Admin UI',
+    sub: 'React and TypeScript',
+    inner: { title: 'Task Source Form Builder', sub: ['drag and drop, live preview'] },
+  },
+  {
+    title: 'REST and GraphQL API',
+    sub: '.NET 10',
+    inner: { title: 'App-scope authorization', sub: ['claim-based;', 'published, then enforced'] },
+    gate: true,
+  },
+  { title: 'SQL Server' },
+];
+
+const band = {
+  title: ['Canonical Data Element model', 'and service contract'],
+  sub: ['One definition across all three', 'layers. Validation for 50+ task', 'sources and processes.'],
+};
+const n = (value: number): number => Number(value.toFixed(2));
+
+// Row. The page grid: twelve columns in 1120px with 24px gaps.
+const W = 1120;
+const GAP = 24;
+const COL = (W - 11 * GAP) / 12;
+const bw = 4 * COL + 3 * GAP;
+const bh = 152;
+const x = (i: number) => i * (bw + GAP);
+const bandY = bh + 32;
+const bandH = 72;
+const H = bandY + bandH + 1;
+
+// Stack: the Data Element model is drawn as a frame around all three tiers.
+const NW = 312;
+const pad = 12;
+const nbx = pad;
+const nbw = NW - pad * 2;
+const head = 128;
+const ngap = 28;
+const innerTop = 62;
+const innerHeight = (tier: Tier) => 30 + (tier.inner?.sub.length ?? 0) * 20 + 8;
+const heights = tiers.map((tier) => (tier.inner ? innerTop + innerHeight(tier) + pad : 52));
+const ny = (i: number) => head + heights.slice(0, i).reduce((sum, h) => sum + h + ngap, 0);
+const NH = ny(tiers.length - 1) + heights[tiers.length - 1]! + pad + 1;
+---
+
+<svg
+  class="dg dg-wide"
+  viewBox={`0 0 ${W} ${H}`}
+  width={W}
+  height={H}
+  role="img"
+  aria-label={label}
+  aria-describedby={describedBy}
+>
+  {
+    tiers.map((tier, i) => (
+      <>
+        <rect class="dg-box" x={n(x(i) + 0.5)} y="0.5" width={n(bw - 1)} height={bh - 1} />
+        {tier.gate && <rect class="dg-gate" x={n(x(i))} y="0" width="3" height={bh} />}
+        <text class="dg-t" x={n(x(i) + 16)} y="31">
+          {tier.title}
+        </text>
+        {tier.sub && (
+          <text class="dg-s" x={n(x(i) + 16)} y="53">
+            {tier.sub}
+          </text>
+        )}
+        {tier.inner && (
+          <>
+            <rect class="dg-inner" x={n(x(i) + 16.5)} y="70.5" width={n(bw - 33)} height="65" />
+            <text class="dg-t" x={n(x(i) + 32)} y="97">
+              {tier.inner.title}
+            </text>
+            <text class="dg-s" x={n(x(i) + 32)} y="119">
+              {tier.inner.sub.join(' ')}
+            </text>
+          </>
+        )}
+        {i < tiers.length - 1 && (
+          <path class="dg-line" d={`M${n(x(i) + bw + 4)} ${bh / 2} H${n(x(i + 1) - 4)} m-5 -4.5 l5 4.5 l-5 4.5`} />
+        )}
+        <path class="dg-inner" d={`M${n(x(i) + 16.5)} ${bh + 4} V${bandY - 4}`} />
+      </>
+    ))
+  }
+  <rect class="dg-band" x="0.5" y={bandY + 0.5} width={W - 1} height={bandH - 1}></rect>
+  <text class="dg-t" x="16" y={bandY + 31}>{band.title.join(' ')}</text>
+  <text class="dg-s" x="16" y={bandY + 53}>
+    One definition across SQL Server, the API, and the UI. Validation for 50+ task sources and processes.
+  </text>
+</svg>
+
+<svg
+  class="dg dg-narrow"
+  viewBox={`0 0 ${NW} ${NH}`}
+  width={NW}
+  height={NH}
+  role="img"
+  aria-label={label}
+  aria-describedby={describedBy}
+>
+  <rect class="dg-band" x="0.5" y="0.5" width={NW - 1} height={NH - 1}></rect>
+  {
+    band.title.map((line, i) => (
+      <text class="dg-t" x={nbx} y={28 + i * 20}>
+        {line}
+      </text>
+    ))
+  }
+  {
+    band.sub.map((line, i) => (
+      <text class="dg-s" x={nbx} y={72 + i * 20}>
+        {line}
+      </text>
+    ))
+  }
+  {
+    tiers.map((tier, i) => (
+      <>
+        <rect class="dg-box" x={nbx + 0.5} y={ny(i) + 0.5} width={nbw - 1} height={heights[i]! - 1} />
+        {tier.gate && <rect class="dg-gate" x={nbx} y={ny(i)} width={nbw} height="3" />}
+        <text class="dg-t" x={nbx + 12} y={ny(i) + 28}>
+          {tier.title}
+        </text>
+        {tier.sub && (
+          <text class="dg-s" x={nbx + 12} y={ny(i) + 48}>
+            {tier.sub}
+          </text>
+        )}
+        {tier.inner && (
+          <>
+            <rect
+              class="dg-inner"
+              x={nbx + 12.5}
+              y={ny(i) + innerTop + 0.5}
+              width={nbw - 25}
+              height={innerHeight(tier) - 1}
+            />
+            <text class="dg-t" x={nbx + 24} y={ny(i) + innerTop + 24}>
+              {tier.inner.title}
+            </text>
+            {tier.inner.sub.map((line, j) => (
+              <text class="dg-s" x={nbx + 24} y={ny(i) + innerTop + 44 + j * 20}>
+                {line}
+              </text>
+            ))}
+          </>
+        )}
+        {i < tiers.length - 1 && (
+          <path
+            class="dg-line"
+            d={`M${NW / 2} ${ny(i) + heights[i]! + 4} V${ny(i + 1) - 4} m-4.5 -5 l4.5 5 l4.5 -5`}
+          />
+        )}
+      </>
+    ))
+  }
+</svg>

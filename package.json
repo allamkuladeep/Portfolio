@@ -1,0 +1,44 @@
+{
+  "name": "kuladeep-portfolio",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Personal portfolio site for Kuladeep Allam. Built from specs; deployed only after its gates pass.",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check:types": "astro check",
+    "check:content": "node scripts/content-guard.mjs",
+    "test:smoke": "playwright test",
+    "check:links": "node scripts/check-links.mjs",
+    "check:lighthouse": "lhci autorun",
+    "check:base-path": "node scripts/check-base-path.mjs",
+    "verify": "npm run check:types && npm run build && npm run check:content && npm run test:smoke && npm run check:links && npm run check:lighthouse && npm run check:base-path",
+    "og": "node scripts/make-og-image.mjs"
+  },
+  "dependencies": {
+    "@astrojs/react": "^7.1.10",
+    "@astrojs/sitemap": "^3.7.8",
+    "@fontsource-variable/instrument-sans": "^5.3.1",
+    "@fontsource-variable/newsreader": "^5.3.1",
+    "astro": "^7.5.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@axe-core/playwright": "^4.14.1",
+    "@lhci/cli": "^0.17.0",
+    "@playwright/test": "^1.66.0",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "linkinator": "^8.1.0",
+    "pdfjs-dist": "^6.5.438",
+    "typescript": "^6.0.3"
+  }
+}

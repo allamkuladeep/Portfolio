@@ -1,0 +1,17 @@
+---
+import { profile } from '../data/profile';
+import Base from '../layouts/Base.astro';
+import { href } from '../lib/paths';
+---
+
+<Base title={`Page not found · ${profile.name}`} description="There is no page at this address." noindex canonicalPath="404.html">
+  <section class="page-head" aria-labelledby="not-found-title">
+    <p class="label">404</p>
+    <h1 class="display page-title" id="not-found-title">Page not found</h1>
+    <p class="page-lede">There is no page at this address.</p>
+    <ul class="link-row" role="list">
+      <li><a href={href()}>Home</a></li>
+      <li><a href={href('#work')}>Case studies</a></li>
+    </ul>
+  </section>
+</Base>
